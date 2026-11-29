@@ -203,7 +203,7 @@ Mailbox content authorization goes through `src/lib/mailboxes/access.ts` (`getMa
 
 ### Licensing gates branding
 
-Pro/Team keys are validated against Paymug (`src/lib/licenses/`); only a one-way key hash is stored. Without an active license the app falls back to the default name, icon, and favicon, and custom branding is unavailable. `getLicenseEntitlements` is the gate.
+This self-hosted fork resolves entitlements locally in `src/lib/licenses/service.ts` and always enables the full Team feature set. There is no license-key activation, Paymug request, or external entitlement check.
 
 ### Self-update
 

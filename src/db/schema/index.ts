@@ -1577,7 +1577,7 @@ export const licenseSettings = sqliteTable("license_settings", {
 		.notNull()
 		.default("inactive"),
 	features: text("features").notNull().default("[]"),
-	// Account seats from Paymug's seatLimit; null is unlimited. Rows predating seats keep one.
+	// Retained for schema compatibility. This self-hosted build always grants unlimited Team seats.
 	seatLimit: integer("seat_limit").default(1),
 	activatedAt: timestamp("activated_at"),
 	validatedAt: timestamp("validated_at"),
