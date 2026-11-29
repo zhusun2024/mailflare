@@ -27,7 +27,7 @@ export default async function HomePage() {
     getHomeBranding(),
     getServerTranslator(),
     // A session lookup failure must not take down the public landing page.
-    getCurrentUser(getEnv()).catch(() => null),
+    Promise.resolve().then(() => getCurrentUser(getEnv())).catch(() => null),
   ]);
   // Signed-in users skip the landing page; the inbox restores their last-used mailbox.
   if (sessionUser && !sessionUser.disabled) redirect("/inbox");

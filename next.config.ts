@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
 };
 
 if (isVercel) {
+	nextConfig.outputFileTracingIncludes = { "/*": ["./public/locales/*.json"] };
 	// DAV collection URLs end in a slash; a redirect would break PROPFIND clients.
 	nextConfig.skipTrailingSlashRedirect = true;
 	nextConfig.rewrites = async () => ({

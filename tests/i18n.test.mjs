@@ -160,6 +160,28 @@ test("root layout passes the same cookie locale to HTML and provider on first re
 	}
 });
 
+test("a Simplified Chinese Vercel installation renders Chinese on first load and honors the language cookie", async () => {
+	const previousRuntime = process.env.MAILFLARE_RUNTIME;
+	const previousDefault = process.env.MAILFLARE_DEFAULT_LOCALE;
+	try {
+		process.env.MAILFLARE_RUNTIME = "vercel";
+		process.env.MAILFLARE_DEFAULT_LOCALE = "zh-CN";
+		for (const cookie of [undefined, "unsupported"]) {
+			const chinese = await i18n.renderLayout(cookie);
+			assert.match(chinese, /<html lang="zh-CN"/);
+			assert.match(chinese, />收件箱<\/span>/);
+		}
+		const english = await i18n.renderLayout("en");
+		assert.match(english, /<html lang="en"/);
+		assert.match(english, />Inbox<\/span>/);
+	} finally {
+		if (previousRuntime === undefined) delete process.env.MAILFLARE_RUNTIME;
+		else process.env.MAILFLARE_RUNTIME = previousRuntime;
+		if (previousDefault === undefined) delete process.env.MAILFLARE_DEFAULT_LOCALE;
+		else process.env.MAILFLARE_DEFAULT_LOCALE = previousDefault;
+	}
+});
+
 test("a locale registered once reaches resolution, translation, cookie, selector and SSR", async () => {
 	assert.ok(existsSync(join(root, "src/lib/i18n/locales.ts")), "locales must have one shared registry");
 	// Use an ICU-supported locale absent from the registry. Unknown codes such as
