@@ -40,6 +40,7 @@ export const sendEmailSchema = z.object({
 	scheduledAt: z.string().datetime().optional(),
 	undoSend: z.boolean().optional(),
 	trackOpens: z.boolean().optional(),
+	pluginOptions: z.record(z.string().regex(/^[a-z][a-z0-9-]{1,40}$/), z.record(z.string().max(64), z.union([z.string().max(1000), z.number(), z.boolean(), z.null()]))).optional(),
 	followUpDays: z.number().int().min(1).max(MAX_FOLLOW_UP_DAYS).optional(),
 	attachments: z
 		.array(
@@ -72,7 +73,7 @@ export const firstRunRegisterSchema = z
 		enableSending: z.boolean().optional(),
 		replaceMxRecords: z.boolean().optional(),
 		skipDns: z.boolean().optional(),
-		username: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/),
+		username: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)"),
 		password: z.string().min(8).optional(),
 		/** Create the first account with a passkey only; the password may be omitted. */
 		usePasskey: z.boolean().optional(),
@@ -81,7 +82,7 @@ export const firstRunRegisterSchema = z
 	.refine((value) => value.usePasskey || !!value.password, { message: "Enter a password or choose a passkey", path: ["password"] });
 
 export const primaryDomainRegisterSchema = z.object({
-	username: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/),
+	username: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)"),
 	password: z.string().min(8),
 	resetEmail: z.string().email(),
 });
@@ -100,9 +101,9 @@ export const addDomainSchema = z.object({
 	/** Record the domain without adding or checking DNS; a warning shows until it is confirmed. */
 	skipDns: z.boolean().optional(),
 	/** Which service sends mail for the domain; derived from `enableSending` when omitted. */
-	sendingProvider: z.enum(["none", "cloudflare", "resend", "ses"]).optional(),
+	sendingProvider: z.enum(["none", "cloudflare", "resend", "ses", "smtp"]).optional(),
 	/** Which service receives mail for the domain; Cloudflare Email Routing when omitted. */
-	receivingProvider: z.enum(["none", "cloudflare", "resend", "ses"]).optional(),
+	receivingProvider: z.enum(["none", "cloudflare", "resend", "ses", "imap"]).optional(),
 });
 
 export const loginSchema = z.object({
@@ -158,11 +159,18 @@ export const stepUpActionSchema = z.enum([
 	"admin.transfer_primary",
 	"admin.forwarding_email",
 	"profile.recovery_email",
+	"account.login_email",
 	"routing.forward",
 	"webhook.change",
 	"app_password.create",
 	"api_key.create",
+	"mcp_key.approve_own_sends",
 ]);
+
+export const loginEmailChangeSchema = z.object({
+	email: z.string().trim().toLowerCase().email().max(320),
+	stepUpToken: z.string().min(8).max(200),
+});
 
 export const appPasswordCreateSchema = z.object({
 	name: z.string().trim().min(1).max(100),
@@ -252,7 +260,7 @@ export const domainSchema = z.object({
 export const mailboxSchema = z.object({
 	domainId: z.string().min(1),
 	ownerUserId: z.string().min(1).optional(),
-	localPart: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/),
+	localPart: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)"),
 	displayName: z.string().optional(),
 	type: z.enum(["personal", "shared"]).optional(),
 });
@@ -281,7 +289,7 @@ export const updateManagedAccountSchema = z.object({
 
 export const createAccountSchema = z.object({
 	domainId: z.string().min(1),
-	username: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/),
+	username: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)"),
 	password: z.string().min(8),
 	name: z.string().trim().min(1).max(100).optional(),
 	resetEmail: z.preprocess(
@@ -292,7 +300,7 @@ export const createAccountSchema = z.object({
 
 export const createMailboxAliasSchema = z.object({
 	domainId: z.string().min(1),
-	localPart: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/)
+	localPart: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)")
 		.transform((value) => value.toLowerCase()),
 });
 
@@ -325,7 +333,7 @@ export const updateMailboxAliasSchema = z.object({
 });
 
 export const createUserAccountSchema = z.object({
-	username: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/),
+	username: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)"),
 	domainId: z.string().min(1),
 	password: z.string().min(8).max(128),
 	role: z.enum(["admin", "user"]).default("user"),
@@ -356,7 +364,7 @@ export const accountMailboxAccessSchema = z.object({
 
 export const accountMailboxSchema = z.object({
 	domainId: z.string().min(1),
-	localPart: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%+-]+$/),
+	localPart: z.string().min(1).max(64).regex(/^[a-zA-Z0-9._%-]+$/, "Names cannot contain +, which is reserved for tags (name+tag@)"),
 	displayName: z.string().trim().max(100).optional(),
 });
 
@@ -366,6 +374,8 @@ export const updateMailboxSchema = z.object({
 	autoReplyEnabled: z.boolean().optional(),
 	autoReplySubject: z.string().trim().max(200).optional(),
 	autoReplyBody: z.string().max(10_000).optional(),
+	autoReplyStartAt: z.string().datetime().nullable().optional(),
+	autoReplyEndAt: z.string().datetime().nullable().optional(),
 	useAllDomains: z.boolean().optional(),
 });
 
