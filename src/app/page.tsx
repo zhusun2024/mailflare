@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
 import { getLandingPath } from "@/lib/apps/landing";
 import { LanguageSelector } from "@/components/language-selector";
-import { getHomeBranding } from "./home-server-utils";
+import { getHomeBranding, getHomeExampleDomain } from "./home-server-utils";
 import { HomeAuthProvider } from "./home-auth";
 import { HomeHeaderActions } from "./home-header-actions";
 import { HomeHeroActions } from "./home-hero-actions";
@@ -32,6 +32,7 @@ export default async function HomePage() {
   ]);
   // Signed-in users skip the landing page; the inbox restores their last-used mailbox.
   if (sessionUser && !sessionUser.disabled) redirect(await getLandingPath(getEnv(), sessionUser));
+  const exampleDomain = await getHomeExampleDomain();
 
   // Render the signed-in account from the server response so the header does not
   // wait for hydration and an /api/auth/me round trip before showing it.
@@ -158,12 +159,12 @@ export default async function HomePage() {
                   <div className="divide-y divide-neutral-100">
                     {heroMessages.map((message) => (
                       <div
-                        key={message.sender}
+                        key={message.localPart}
                         className="grid min-h-14 grid-cols-[28px_minmax(112px,180px)_1fr_auto] items-center gap-3 px-5 text-sm hover:bg-[#f2f6fc]"
                       >
                         <message.icon className="h-4 w-4 text-neutral-300" />
                         <span className="truncate font-semibold text-neutral-900">
-                          {message.sender}
+                          {`${message.localPart}@${exampleDomain}`}
                         </span>
                         <span className="truncate text-neutral-600">
                           <span className="font-medium text-neutral-900">

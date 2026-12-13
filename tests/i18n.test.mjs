@@ -145,6 +145,7 @@ test("provider server rendering uses initial locale and labels the native langua
 	const labelFor = pt.match(/<label for="([^"]+)"/)?.[1];
 	assert.ok(labelFor && pt.includes(`id="${labelFor}"`), "label must target the combobox");
 	// Options are built from these two registry exports in language-selector.tsx.
+	assert.equal(i18n.supportedLocales[0], "zh-CN");
 	for (const code of Object.keys(i18n.locales)) assert.ok(i18n.supportedLocales.includes(code), `${code} is listed in the selector`);
 	assert.equal(i18n.locales["pt-BR"].label, "Português (Brasil)");
 });

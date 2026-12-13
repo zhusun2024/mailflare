@@ -37,7 +37,7 @@ export type SidebarItem = {
 
 export type MailPreview = {
 	icon: LucideIcon;
-	sender: string;
+	localPart: string;
 	subjectKey: TranslationKey;
 	previewKey: TranslationKey;
 	badgeKey: TranslationKey;

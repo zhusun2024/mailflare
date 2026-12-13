@@ -10,6 +10,7 @@ type LocaleEntry = {
 // do not count toward the Worker size limit.
 // Types, validation, cookies, SSR and the selector all derive from this registry.
 export const locales = {
+	"zh-CN": { label: "中文（简体）" },
 	en: { label: "English" },
 	"pt-BR": { label: "Português (Brasil)" },
 	"pt-PT": { label: "Português (Portugal)" },
@@ -17,7 +18,6 @@ export const locales = {
 	fr: { label: "Français" },
 	de: { label: "Deutsch" },
 	ru: { label: "Русский" },
-	"zh-CN": { label: "中文（简体）" },
 	ja: { label: "日本語" },
 	id: { label: "Bahasa Indonesia" },
 	tr: { label: "Türkçe" },
